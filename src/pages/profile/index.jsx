@@ -5,29 +5,34 @@ import { useNavigate } from "react-router";
 import { logout } from "../../redux/slices/authSlice";
 
 function Profile() {
-  const distach = useDispatch();
+  const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const token = localStorage.getItem("token");
-  const tokenData = token ? jwtDecode(token) : null;
+  const savedToken = localStorage.getItem("token");
+  const userData = savedToken ? jwtDecode(savedToken) : null;
 
-  const handleLogout = () => {
-    distach(logout());
+  const logoutUser = () => {
+    dispatch(logout());
     navigate("/login");
   };
 
   return (
     <div className={styles.container}>
-      <h1>
-        {tokenData ? (
-          <span>
-            {tokenData.user.id} {tokenData.user.email}
-          </span>
+      <h1 className={styles.title}>
+        {userData ? (
+          <>
+            Welcome, {userData.user.email}
+          </>
         ) : (
-          "Login into account"
+          "User is not authorized"
         )}
       </h1>
-      <button onClick={handleLogout}>{tokenData ? "Logout" : "Login"}</button>
+
+      {userData && (
+        <button className={styles.button} onClick={logoutUser}>
+          Sign Out
+        </button>
+      )}
     </div>
   );
 }
